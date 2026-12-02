@@ -23,5 +23,11 @@ namespace ShiftPrototype
         public static bool JumpHeld => Keyboard.current != null && Keyboard.current.spaceKey.isPressed;
         public static bool SwapDown => Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame;
         public static bool ResetDown => Keyboard.current != null && Keyboard.current.rKey.wasPressedThisFrame;
+        
+        // Menu
+        public static bool MenuDown => Keyboard.current != null && (Keyboard.current.sKey.wasPressedThisFrame || Keyboard.current.downArrowKey.wasPressedThisFrame);
+        public static bool MenuUp => Keyboard.current != null && (Keyboard.current.wKey.wasReleasedThisFrame || Keyboard.current.upArrowKey.wasReleasedThisFrame);
+        public static bool Confirm => Keyboard.current != null && (Keyboard.current.enterKey.wasPressedThisFrame || Keyboard.current.numpadEnterKey.wasPressedThisFrame || Keyboard.current.spaceKey.wasPressedThisFrame);
+        public static bool CancelOrMenu => Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
     }
 }

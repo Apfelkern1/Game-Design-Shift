@@ -33,6 +33,7 @@ namespace ShiftPrototype
 
         public BoxCollider2D BodyCollider { get; private set; }
         public bool Grounded { get; private set; }
+        public static bool IsExitingToMenu { get; private set; }
         Rigidbody2D body;
         ContactFilter2D solidFilter;
         readonly List<RaycastHit2D> hits = new List<RaycastHit2D>(16);
@@ -54,6 +55,7 @@ namespace ShiftPrototype
 
         void Awake()
         {
+            IsExitingToMenu = false;
             body = GetComponent<Rigidbody2D>();
             BodyCollider = GetComponent<BoxCollider2D>();
             body.freezeRotation = true;
@@ -66,6 +68,15 @@ namespace ShiftPrototype
 
         void Update()
         {
+            if (ShiftInput.CancelOrMenu)
+            {
+                if (!IsExitingToMenu)
+                {
+                    StartCoroutine(ExitToMenuRoutine());
+                }
+                return;
+            }
+            if (IsExitingToMenu) return;
             if (world != null && ShiftInput.ResetDown)
             {
                 if (world.Completed) world.Restart(); else world.Respawn();
@@ -78,6 +89,17 @@ namespace ShiftPrototype
             if (ShiftInput.JumpDown) jumpQueued = jumpBuffer;
             if (ShiftInput.JumpUp) releasedSinceStep = true;
             if (world != null && ShiftInput.SwapDown) world.TrySwap();
+        }
+
+        System.Collections.IEnumerator ExitToMenuRoutine()
+        {
+            IsExitingToMenu = true;
+            if (world == null) world = FindAnyObjectByType<ShiftWorld>();
+            if (world != null) world.SaveState();
+            yield return new WaitForEndOfFrame();
+            Texture2D screen = ScreenCapture.CaptureScreenshotAsTexture();
+            ShiftGameState.SetSnapshot(screen);
+            UnityEngine.SceneManagement.SceneManager.LoadScene("MainMenu");
         }
 
         void FixedUpdate()

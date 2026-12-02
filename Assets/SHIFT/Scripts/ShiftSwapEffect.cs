@@ -13,7 +13,7 @@ namespace ShiftPrototype
         [Min(0.01f)] public float slowRecover = 0.2f; // seconds for going back to normal speed
 
         [Header("Flash und Wisch")] 
-        public Color factoryColor = new Color(1f, 0.62f, 0.25f);
+        public Color factoryColor = new Color(0.32f, 0.68f, 0.94f);
         public Color ruinsColor = new Color(0.35f, 1f, 0.7f);
         public Color blockedColor = new Color(1f, 0.2f, 0.2f);
         [Min(0.05f)] public float duration = 0.4f;
