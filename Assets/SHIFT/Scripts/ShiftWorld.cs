@@ -8,6 +8,7 @@ namespace ShiftPrototype
         public GameObject ruins;
         public ShiftPlayer player;
         public ShiftCamera cameraRig;
+        public ShiftSwapEffect swapEffect;
         public Transform[] roomSpawns;
         public bool InRuins { get; private set; }
         public bool Completed { get; private set; }
@@ -49,10 +50,12 @@ namespace ShiftPrototype
                     target.SetActive(false);
                     Physics2D.SyncTransforms();
                     Notify("Zeitwechsel blockiert: Hier ist in der anderen Zeit eine Wand.");
+                    if (swapEffect != null) swapEffect.PlayBlocked();
                     return;
                 }
             }
             SetEra(!InRuins);
+            if (swapEffect != null) swapEffect.Play(InRuins);
         }
         public void SetCheckpoint(Vector2 position)
         {
