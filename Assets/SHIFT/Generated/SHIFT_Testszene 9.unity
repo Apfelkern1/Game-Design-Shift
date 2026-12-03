@@ -2617,6 +2617,7 @@ GameObject:
   - component: {fileID: 1398361160}
   - component: {fileID: 1398361159}
   - component: {fileID: 1398361158}
+  - component: {fileID: 1398361162}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -2670,6 +2671,14 @@ MonoBehaviour:
   solidLayers:
     serializedVersion: 2
     m_Bits: 4294967295
+  dashspeed: 20
+  dashDuration: 0.15
+  wallCheckDistance: 0.04
+  wallGrabDuration: 0.5
+  wallSlideSpeed: 2
+  wallJumpSpeedX: 8
+  WallJumpSpeedY: 10
+  wallJumpLockTime: 0.15
 --- !u!50 &1398361159
 Rigidbody2D:
   serializedVersion: 5
@@ -2803,6 +2812,31 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!114 &1398361162
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1398361156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eaa6de2144284be6904d544ad38262aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShiftPrototype.ShiftMovementAudio
+  footsteps:
+  - {fileID: 8300000, guid: 5561be8851eb5a144b1e1120eb211dcc, type: 3}
+  jump: {fileID: 0}
+  land: {fileID: 8300000, guid: 72070a729c05ac74480b913991419b61, type: 3}
+  dash: {fileID: 0}
+  swap: {fileID: 8300000, guid: c6c36f72172d8ec4785337751d637f53, type: 3}
+  footstepVolume: 0.5
+  jumpVolume: 0.6
+  landVolume: 0.8
+  dashVolume: 0.6
+  swapVolume: 0.7
+  stepInterval: 0.4
+  pitchVariation: 0.08
 --- !u!1 &1522142973
 GameObject:
   m_ObjectHideFlags: 0
