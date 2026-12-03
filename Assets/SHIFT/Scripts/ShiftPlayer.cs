@@ -31,6 +31,21 @@ namespace ShiftPrototype
         [Range(0, 0.3f)] public float maxCornerCorrection = 0.16f;
         public LayerMask solidLayers = ~0;
 
+        [Header("Dash")]
+        [Min(0.1f)]public float dashspeed = 20f;
+        [Min(0.01f)]public float dashDuration = 0.15f;
+
+        [Header("Wall Movement")]
+        [Min(0.01f)] public float wallCheckDistance = 0.04f;
+        [Min(0f)] public float wallGrabDuration = 0.5f;
+        [Min(0.1f)] public float wallSlideSpeed = 2f;
+
+        [Header("Wall Jump")]
+        [Min(0.1f)] public float wallJumpSpeedX = 8f;
+        [Min(0.1f)] public float WallJumpSpeedY = 10f;
+        [Min(0f)] public float wallJumpLockTime = 0.15f;
+
+
         public BoxCollider2D BodyCollider { get; private set; }
         public bool Grounded { get; private set; }
         Rigidbody2D body;
@@ -39,6 +54,28 @@ namespace ShiftPrototype
         float moveInput, jumpQueued, grace, holdRemaining;
         bool jumpHeld, releasedSinceStep;
         const float Skin = 0.01f;
+        //Dash
+        private bool isDashing = false;
+        private bool canDash = true;
+        private bool dashQueued = false;
+
+        private float dashRemaining;
+        private Vector2 dashDirection;
+        private Vector2 queuedDashDirection;
+        private int facingDirection = 1; 
+
+        //Wall Detection
+        private bool wallLeft;
+        private bool wallRight;
+        private int wallDirection;
+
+        //Wall Grab and Slide
+        private bool isWallGrabbing;
+        private bool isWallSliding;
+        private float wallGrabRemaining;
+
+        //Wall Jump
+        private float wallJumpLockRemaining;
 
         public Vector2 Velocity
         {
@@ -73,10 +110,25 @@ namespace ShiftPrototype
             }
             if (world != null && world.Completed) return;
             moveInput = ShiftInput.Move.x;
+            if (moveInput != 0)
+            {
+                facingDirection = (int)Mathf.Sign(moveInput);
+            }
             jumpHeld = ShiftInput.JumpHeld;
             // Save input in Update
             if (ShiftInput.JumpDown) jumpQueued = jumpBuffer;
             if (ShiftInput.JumpUp) releasedSinceStep = true;
+
+            if (ShiftInput.DashDown && !isDashing)
+            {
+                dashQueued = true;
+                queuedDashDirection = ShiftInput.Move.normalized;
+
+                if (queuedDashDirection == Vector2.zero)
+                {
+                    queuedDashDirection = new Vector2(facingDirection, 0);
+                }
+            }
             if (world != null && ShiftInput.SwapDown) world.TrySwap();
         }
 
@@ -90,15 +142,113 @@ namespace ShiftPrototype
             Grounded = v.y <= 0.01f && HasSurface(Vector2.down, 0.04f, Vector2.up);
             grace = Grounded ? coyoteTime : Mathf.Max(0, grace - dt);
 
+            //Wall Detection
+            wallLeft = HasSurface(
+                Vector2.left,
+                wallCheckDistance,
+                Vector2.right
+            );
+
+            wallRight = HasSurface(
+                Vector2.right,
+                wallCheckDistance,
+                Vector2.left
+            );
+
+            int priviousWallDirection = wallDirection;
+
+            if (wallLeft && wallRight)
+            {
+                wallDirection = facingDirection;
+            }
+            else if (wallLeft)
+            {
+             wallDirection = -1;   
+            }
+            else if (wallRight)
+            {
+                wallDirection = 1;
+            }
+            else
+            {
+                wallDirection = 0;
+            }
+
+            //Debug Wall Direction
+            if (priviousWallDirection != wallDirection)
+            {
+                Debug.Log("Wall Direction: " + wallDirection);
+            }
+
+            //Recharge Dash
+            if (Grounded && !isDashing)
+            {   
+                canDash = true; 
+            }
+
+            //start Dash 
+
+            if(dashQueued && canDash && !isDashing)
+            {
+
+                isDashing = true;
+                canDash = false;
+                dashRemaining = dashDuration;
+                dashDirection = queuedDashDirection;
+
+                holdRemaining = 0;
+                jumpQueued = 0;
+                grace = 0;
+
+                wallJumpLockRemaining = 0;
+                isWallGrabbing = false;
+                isWallSliding = false;
+                wallGrabRemaining = 0;
+            }
+            dashQueued = false;
+
+            //Execute Dash
+            if (isDashing)
+            {
+                if (dashRemaining > 0)
+                {
+                    Velocity = dashDirection * dashspeed;
+                    dashRemaining -= dt;
+                    
+                    jumpQueued = Mathf.Max(0, jumpQueued -dt);
+                    return;
+                }
+
+                //End Dash
+                isDashing = false;
+                v.x = dashDirection.x * moveSpeed;
+                v.y = 0;
+            }
+
             // Releasing stops hold, even when pressed again
             if (releasedSinceStep || !jumpHeld) holdRemaining = 0;
             releasedSinceStep = false;
 
-            // Full control on ground, a bit less in the air
-            float rate = acceleration;
-            if (Mathf.Abs(v.x) > moveSpeed && Mathf.Sign(v.x) == moveInput)
-                rate = overspeedDeceleration;
-            v.x = Mathf.MoveTowards(v.x, moveInput * moveSpeed, rate * (Grounded ? 1 : airControl) * dt);
+            //Wall Jump movement Lock
+            wallJumpLockRemaining = Mathf.Max(0, wallJumpLockRemaining -dt);
+
+            if (Grounded)
+            {
+                wallJumpLockRemaining = 0;
+            }
+
+            //Horizontal Movement
+            if (wallJumpLockRemaining <= 0)
+            {
+                float rate = acceleration;
+
+                if (Mathf.Abs(v.x) > moveSpeed && Mathf.Sign(v.x) == moveInput)
+                {
+                    rate = overspeedDeceleration;
+                }
+
+                v.x = Mathf.MoveTowards(v.x, moveInput * moveSpeed, rate* (Grounded ? 1 : airControl) * dt);
+            }
 
             if (Grounded)
             {
@@ -118,7 +268,66 @@ namespace ShiftPrototype
                 }
             }
 
-            if (jumpQueued > 0 && (Grounded || grace > 0))
+            //Wall Grab and Slide
+            bool pressingTowardsWall =
+                wallDirection != 0 &&
+                moveInput * wallDirection > 0;
+
+            if(!Grounded && !isDashing &&
+                pressingTowardsWall && v.y <= 0 && wallJumpLockRemaining <= 0)
+            {
+                if (!isWallGrabbing && !isWallSliding)
+                {
+                    isWallGrabbing = true;
+                    wallGrabRemaining = wallGrabDuration;
+                }
+
+                if (isWallGrabbing)
+                {
+                    v.y = 0;
+                    wallGrabRemaining -= dt;
+
+                    if (wallGrabRemaining <= 0)
+                    {
+                        isWallGrabbing = false;
+                        isWallSliding = true;
+                    }
+                }
+
+                if (isWallSliding)
+                {
+                    v.y = Mathf.Max(v.y, - wallSlideSpeed);
+                }
+            }
+            else
+            {
+                isWallGrabbing = false;
+                isWallSliding = false;
+                wallGrabRemaining = 0;
+            }
+
+            //Wall Jump 
+            if (jumpQueued > 0 && !Grounded && wallDirection != 0 && !isDashing && wallJumpLockRemaining <= 0)
+            {
+                v.x = -wallDirection * wallJumpSpeedX;
+                v.y = WallJumpSpeedY;
+
+                wallJumpLockRemaining = wallJumpLockTime;
+
+                isWallGrabbing = false;
+                isWallSliding = false;
+                wallGrabRemaining = 0;
+
+                holdRemaining = 0;
+                jumpQueued = 0;
+                grace = 0;
+
+                facingDirection = -wallDirection;
+
+                Debug.Log("Wall Jump");
+            }
+
+            else if (jumpQueued > 0 && (Grounded || grace > 0))
             {
                 v.y = jumpSpeed;
                 v.x += moveInput * jumpHorizontalBoost;
@@ -200,6 +409,24 @@ namespace ShiftPrototype
             body.gravityScale = 0;
             jumpQueued = grace = holdRemaining = moveInput = 0;
             jumpHeld = releasedSinceStep = Grounded = false;
+            //reset Dash
+            isDashing = false;
+            canDash = true;
+            dashQueued = false;
+            dashRemaining = 0; 
+            dashDirection = Vector2.zero;
+            queuedDashDirection = Vector2.zero;
+            facingDirection = 1; 
+            //Reset Wall detection
+            wallLeft = false;
+            wallRight = false;
+            wallDirection = 0;
+            //Reset Wall Grab and Slide
+            isWallGrabbing = false;
+            isWallSliding = false;
+            wallGrabRemaining = 0;
+            wallJumpLockRemaining = 0;
+
             Physics2D.SyncTransforms();
         }
         public void Stop()
@@ -220,5 +447,7 @@ namespace ShiftPrototype
             coyoteTime = 0.1f; jumpBuffer = 0.12f;
             cornerCorrection = true; maxCornerCorrection = 0.16f;
         }
+
+
     }
 }
