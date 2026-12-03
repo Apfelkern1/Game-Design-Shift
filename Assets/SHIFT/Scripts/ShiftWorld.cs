@@ -2,6 +2,50 @@ using UnityEngine;
 
 namespace ShiftPrototype
 {
+    public static class ShiftGameState
+    {
+        public static bool HasSave { get; private set; }
+        public static int Room { get; private set; }
+        public static int Deaths { get; private set; }
+        public static bool InRuins { get; private set; }
+        public static Vector2 Checkpoint { get; private set; }
+        public static bool CheckpointRuins { get; private set; }
+        public static Vector2 PlayerPosition { get; private set; }
+        public static bool Completed { get; private set; }
+        public static Texture2D Snapshot { get; private set; }
+
+        public static void Save(int room, int deaths, bool inRuins, Vector2 checkpoint, bool checkpointRuins, Vector2 playerPosition, bool completed)
+        {
+            HasSave = true;
+            Room = room;
+            Deaths = deaths;
+            InRuins = inRuins;
+            Checkpoint = checkpoint;
+            CheckpointRuins = checkpointRuins;
+            PlayerPosition = playerPosition;
+            Completed = completed;
+        }
+
+        public static void SetSnapshot(Texture2D tex)
+        {
+            if (Snapshot != null && Snapshot != tex)
+            {
+                Object.Destroy(Snapshot);
+            }
+            Snapshot = tex;
+        }
+
+        public static void Clear()
+        {
+            HasSave = false;
+            if (Snapshot != null)
+            {
+                Object.Destroy(Snapshot);
+                Snapshot = null;
+            }
+        }
+    }
+
     public class ShiftWorld : MonoBehaviour
     {
         public GameObject factory;
@@ -20,7 +64,40 @@ namespace ShiftPrototype
         string message;
         float messageUntil, lastRespawn = -10f;
 
-        void Start() { Restart(); }
+        void Start()
+        {
+            if (ShiftGameState.HasSave) RestoreState();
+            else Restart();
+        }
+
+        public void SaveState()
+        {
+            Vector2 playerPos = player != null && player.transform.position.y > -8f
+                ? (Vector2)player.transform.position
+                : checkpoint;
+            ShiftGameState.Save(Room, Deaths, InRuins, checkpoint, checkpointRuins, playerPos, Completed);
+        }
+
+        public void RestoreState()
+        {
+            Completed = ShiftGameState.Completed;
+            Deaths = ShiftGameState.Deaths;
+            lastRespawn = -10f;
+            messageUntil = 0;
+            Room = Mathf.Clamp(ShiftGameState.Room, 0, roomSpawns != null && roomSpawns.Length > 0 ? roomSpawns.Length - 1 : 0);
+            checkpoint = ShiftGameState.Checkpoint;
+            checkpointRuins = ShiftGameState.CheckpointRuins;
+            SetEra(ShiftGameState.InRuins);
+            if (player != null)
+            {
+                player.Teleport(ShiftGameState.PlayerPosition);
+                if (Completed) player.Stop();
+            }
+            if (cameraRig != null)
+            {
+                cameraRig.Snap();
+            }
+        }
         public void Notify(string text)
         {
             message = text;
@@ -90,6 +167,7 @@ namespace ShiftPrototype
         }
         public void Restart()
         {
+            ShiftGameState.Clear();
             Completed = false;
             Deaths = 0;
             lastRespawn = -10f;

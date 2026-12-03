@@ -3731,6 +3731,7 @@ GameObject:
   - component: {fileID: 2126423616}
   - component: {fileID: 2126423614}
   - component: {fileID: 2126423615}
+  - component: {fileID: 2126423617}
   m_Layer: 0
   m_Name: SHIFT Game
   m_TagString: Untagged
@@ -3754,6 +3755,7 @@ MonoBehaviour:
   ruins: {fileID: 1695165051}
   player: {fileID: 1398361158}
   cameraRig: {fileID: 1911723004}
+  swapEffect: {fileID: 2126423617}
   roomSpawns:
   - {fileID: 624082611}
   - {fileID: 1939309303}
@@ -3793,6 +3795,32 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2126423617
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2126423613}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e03407c092d4d2ebc542309f044d8e1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShiftPrototype.ShiftSwapEffect
+  cameraRig: {fileID: 1911723004}
+  slowMo: 1
+  slowScale: 0.2
+  slowHold: 0.05
+  slowRecover: 0.2
+  factoryColor: {r: 0.25098038, g: 0.876084, b: 1, a: 1}
+  ruinsColor: {r: 0.35, g: 1, b: 0.7, a: 1}
+  blockedColor: {r: 1, g: 0.2, b: 0.2, a: 1}
+  duration: 0.4
+  flashAlpha: 0.5
+  glitchBars: 8
+  shakeStrength: 0.1
+  shakeDuration: 0.1
+  zoomPunch: 0.2
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

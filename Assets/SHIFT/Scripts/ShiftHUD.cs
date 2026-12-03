@@ -18,6 +18,7 @@ namespace ShiftPrototype
             ? hints[index] : "Finde den Ausgang. E wechselt die Zeit.";
         void OnGUI()
         {
+            if (ShiftPlayer.IsExitingToMenu) return;
             if (world == null || world.player == null) return;
             if (title == null)
             {
@@ -32,7 +33,7 @@ namespace ShiftPrototype
             GUI.Label(new Rect(36, 68, 650, 28), "Zeit: " + (world.InRuins ? "Ruine" : "Fabrik") + "     |     Tode: " + world.Deaths, text);
             GUI.Box(new Rect(20, 592, 1240, 108), GUIContent.none);
             GUI.Label(new Rect(36, 602, 1200, 48), RoomHint(world.Room), text);
-            GUI.Label(new Rect(36, 656, 1200, 30), "A/D: Laufen    Leertaste: Springen    E: Zeitwechsel    R: Respawn", text);
+            GUI.Label(new Rect(36, 656, 1200, 30), "A/D: Laufen    Leertaste: Springen    E: Zeitwechsel    R: Respawn    Esc: Menü", text);
             GUI.Label(new Rect(36, 145, 1100, 55), world.Message, text);
             if (world.Completed)
             {
