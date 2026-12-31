@@ -2618,6 +2618,7 @@ GameObject:
   - component: {fileID: 1398361159}
   - component: {fileID: 1398361158}
   - component: {fileID: 1398361162}
+  - component: {fileID: 1398361163}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -2837,6 +2838,22 @@ MonoBehaviour:
   swapVolume: 0.7
   stepInterval: 0.4
   pitchVariation: 0.08
+--- !u!114 &1398361163
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1398361156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f8217810c48d8e045bfbb70e7a7b18db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShiftPrototype.ShiftDashTrail
+  spawnInterval: 0.035
+  lifetime: 0.1
+  tint: {r: 0.35, g: 0.85, b: 1, a: 0.6}
+  ghostMaterial: {fileID: 0}
 --- !u!1 &1522142973
 GameObject:
   m_ObjectHideFlags: 0

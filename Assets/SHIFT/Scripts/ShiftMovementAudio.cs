@@ -1,11 +1,11 @@
-﻿using System;
+using System;
 using UnityEngine;
 
 namespace ShiftPrototype
 {
-    // Movement sounds
-    // (Put it on the Player GameObject)
-    // contains generated placeholder sounds
+    // Movement sounds: footsteps, jump, landing, dash and era swap.
+    // Put it on the Player GameObject. It works without any assets: empty clip slots are filled
+    // with small generated placeholder sounds. Drag your own clips into the slots to replace them.
     [RequireComponent(typeof(ShiftPlayer))]
     public class ShiftMovementAudio : MonoBehaviour
     {
@@ -14,7 +14,7 @@ namespace ShiftPrototype
         public AudioClip jump;
         public AudioClip land;
         public AudioClip dash;
-        public AudioClip swap; 
+        public AudioClip swap; // one clip for both directions; empty = rising / falling placeholder
 
         [Header("Lautstärke")]
         [Range(0f, 1f)] public float footstepVolume = 0.5f;
@@ -68,14 +68,14 @@ namespace ShiftPrototype
             Vector2 v = player.Velocity;
 
             // Dash
-            bool dashing = v.magnitude > player.dashspeed * 0.9f;
+            bool dashing = player.IsDashing;
             if (dashing && !wasDashing) Play(dash, dashVolume);
             wasDashing = dashing;
 
             // remember how fast the player fell, so hard landings are louder
             if (!grounded && !dashing) fallSpeed = Mathf.Max(fallSpeed, -v.y);
 
-            // Jump
+            // Jump: left the ground while moving upwards
             if (wasGrounded && !grounded && v.y > 0.1f && !dashing) Play(jump, jumpVolume);
 
             // Landing
@@ -86,7 +86,7 @@ namespace ShiftPrototype
             }
             if (grounded) fallSpeed = 0f;
 
-            // Footsteps
+            // Footsteps while walking on the ground
             if (grounded && !dashing && Mathf.Abs(v.x) > 0.5f)
             {
                 stepTimer -= Time.deltaTime;
@@ -102,7 +102,7 @@ namespace ShiftPrototype
             CheckSwap();
         }
 
-        // Era swap
+        // Era swap: the era also changes on respawn, restart or a new room, so only a real swap plays the sound
         void CheckSwap()
         {
             ShiftWorld world = player.world;
@@ -130,8 +130,9 @@ namespace ShiftPrototype
             source.PlayOneShot(clip, volume);
         }
 
-        // generated placeholders
-        
+        // ------------------------------------------------ generated placeholders
+
+        // sample(t, p): t = time in seconds, p = progress 0..1
         static AudioClip MakeClip(string clipName, float seconds, Func<float, float, float> sample)
         {
             int count = (int)(SampleRate * seconds);
