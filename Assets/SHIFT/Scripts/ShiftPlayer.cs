@@ -48,6 +48,7 @@ namespace ShiftPrototype
 
         public BoxCollider2D BodyCollider { get; private set; }
         public bool Grounded { get; private set; }
+        public bool IsDashing => isDashing && body.simulated;
         public static bool IsExitingToMenu { get; private set; }
         Rigidbody2D body;
         ContactFilter2D solidFilter;
@@ -55,6 +56,7 @@ namespace ShiftPrototype
         float moveInput, jumpQueued, grace, holdRemaining;
         bool jumpHeld, releasedSinceStep;
         const float Skin = 0.01f;
+        
         //Dash
         private bool isDashing = false;
         private bool canDash = true;
